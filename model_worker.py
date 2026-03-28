@@ -104,9 +104,12 @@ class ModelWorker:
             self.pipeline.compile()
             
         # Initialize texture generation pipeline (matching demo.py)
-        max_num_view = 5  # can be 6 to 9
+        # Lower resolution settings to reduce VRAM usage (~halved from defaults)
+        max_num_view = 4  # default 5, fewer views = less memory
         resolution = 512  # can be 768 or 512
         conf = Hunyuan3DPaintConfig(max_num_view, resolution)
+        conf.render_size = 1024  # default 2048, halved
+        conf.texture_size = 1024 * 2  # default 4096, halved to 2048
         conf.realesrgan_ckpt_path = "hy3dpaint/ckpt/RealESRGAN_x4plus.pth"
         conf.multiview_cfg_path = "hy3dpaint/cfgs/hunyuan-paint-pbr.yaml"
         conf.custom_pipeline = "hy3dpaint/hunyuanpaintpbr"
@@ -181,6 +184,9 @@ class ModelWorker:
         
         if not params.get('texture', False):
             return initial_save_path, uid
+
+        # Free VRAM from shape generation before starting texture generation
+        torch.cuda.empty_cache()
 
         # Generate textured mesh as obj ( as in demo )
         try:
