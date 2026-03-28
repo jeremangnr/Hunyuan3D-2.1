@@ -14,7 +14,7 @@ import time
 import os
 
 # API server URL (adjust as needed)
-API_BASE_URL = "http://localhost:8081"
+API_BASE_URL = "http://localhost:7860"
 
 def load_demo_image():
     """Load the demo image from assets/demo.png"""

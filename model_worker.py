@@ -58,8 +58,8 @@ class ModelWorker:
     """
     
     def __init__(self,
-                 model_path='tencent/Hunyuan3D-2.1',
-                 subfolder='hunyuan3d-dit-v2-1',
+                 model_path='tencent/Hunyuan3D-2mini',
+                 subfolder='hunyuan3d-dit-v2-mini',
                  device='cuda',
                  low_vram_mode=False,
                  worker_id=None,
@@ -96,7 +96,7 @@ class ModelWorker:
         self.rembg = BackgroundRemover()
         
         # Initialize shape generation pipeline (matching demo.py)
-        self.pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(model_path)
+        self.pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(model_path, subfolder=subfolder)
         if self.enable_flashvdm:
             mc_algo = 'mc' if self.device in ['cpu', 'mps'] else self.mc_algo
             self.pipeline.enable_flashvdm(mc_algo=mc_algo)
@@ -104,7 +104,7 @@ class ModelWorker:
             self.pipeline.compile()
             
         # Initialize texture generation pipeline (matching demo.py)
-        max_num_view = 6  # can be 6 to 9
+        max_num_view = 5  # can be 6 to 9
         resolution = 512  # can be 768 or 512
         conf = Hunyuan3DPaintConfig(max_num_view, resolution)
         conf.realesrgan_ckpt_path = "hy3dpaint/ckpt/RealESRGAN_x4plus.pth"
@@ -179,6 +179,9 @@ class ModelWorker:
         initial_save_path = os.path.join(self.save_dir, f'{str(uid)}_initial.glb')
         mesh.export(initial_save_path)
         
+        if not params.get('texture', False):
+            return initial_save_path, uid
+
         # Generate textured mesh as obj ( as in demo )
         try:
             output_mesh_path_obj = os.path.join(self.save_dir, f'{str(uid)}_texturing.obj')

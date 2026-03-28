@@ -13,7 +13,7 @@ class GenerationRequest(BaseModel):
         example="iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGP8z4AATAxEcQAz0QEHOoQ+uAAAAABJRU5ErkJggg=="
     )
     remove_background: bool = Field(
-        True,
+        False,
         description="Whether to automatically remove background from input image"
     )
     texture: bool = Field(
